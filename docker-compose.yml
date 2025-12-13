@@ -6,6 +6,10 @@ services:
       - "5555"
       - "9000"
     restart: unless-stopped
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.nepseapi.loadbalancer.server.port=8000
+      - traefik.http.routers.nepseapi.service=nepseapi
     healthcheck:
       test: ["CMD-SHELL", "python -c 'import urllib.request; urllib.request.urlopen(\"http://localhost:8000/health\")' || exit 1"]
       interval: 30s
