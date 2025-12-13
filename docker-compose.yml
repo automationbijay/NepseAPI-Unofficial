@@ -6,4 +6,9 @@ services:
       - "5555"
       - "9000"
     restart: unless-stopped
-    # Removed healthcheck section completely
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import urllib.request; urllib.request.urlopen(\"http://localhost:8000/health\")' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
