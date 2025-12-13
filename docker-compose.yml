@@ -5,4 +5,57 @@ services:
       - "8000"
       - "5555"
       - "9000"
+    container_name: nepseapi
     restart: unless-stopped
+    labels:
+      - traefik.enable=true
+      
+      # REST API Service (port 8000)
+      - traefik.http.routers.nepseapi-rest.rule=Host(`nepse.puribijay.com.np`)
+      - traefik.http.routers.nepseapi-rest.entrypoints=https
+      - traefik.http.routers.nepseapi-rest.tls=true
+      - traefik.http.routers.nepseapi-rest.tls.certresolver=letsencrypt
+      - traefik.http.routers.nepseapi-rest.service=nepseapi-rest
+      - traefik.http.services.nepseapi-rest.loadbalancer.server.port=8000
+      
+      # HTTP to HTTPS redirect for REST API
+      - traefik.http.routers.nepseapi-rest-http.rule=Host(`nepse.puribijay.com.np`)
+      - traefik.http.routers.nepseapi-rest-http.entrypoints=http
+      - traefik.http.routers.nepseapi-rest-http.middlewares=redirect-to-https
+      
+      # WebSocket Service (port 5555)
+      - traefik.http.routers.nepseapi-ws.rule=Host(`nepseapiws.puribijay.com.np`)
+      - traefik.http.routers.nepseapi-ws.entrypoints=https
+      - traefik.http.routers.nepseapi-ws.tls=true
+      - traefik.http.routers.nepseapi-ws.tls.certresolver=letsencrypt
+      - traefik.http.routers.nepseapi-ws.service=nepseapi-ws
+      - traefik.http.services.nepseapi-ws.loadbalancer.server.port=5555
+      
+      # HTTP to HTTPS redirect for WebSocket
+      - traefik.http.routers.nepseapi-ws-http.rule=Host(`nepseapiws.puribijay.com.np`)
+      - traefik.http.routers.nepseapi-ws-http.entrypoints=http
+      - traefik.http.routers.nepseapi-ws-http.middlewares=redirect-to-https
+      
+      # MCP Service (port 9000)
+      - traefik.http.routers.nepseapi-mcp.rule=Host(`nepseapimcp.puribijay.com.np`)
+      - traefik.http.routers.nepseapi-mcp.entrypoints=https
+      - traefik.http.routers.nepseapi-mcp.tls=true
+      - traefik.http.routers.nepseapi-mcp.tls.certresolver=letsencrypt
+      - traefik.http.routers.nepseapi-mcp.service=nepseapi-mcp
+      - traefik.http.services.nepseapi-mcp.loadbalancer.server.port=9000
+      
+      # HTTP to HTTPS redirect for MCP
+      - traefik.http.routers.nepseapi-mcp-http.rule=Host(`nepseapimcp.puribijay.com.np`)
+      - traefik.http.routers.nepseapi-mcp-http.entrypoints=http
+      - traefik.http.routers.nepseapi-mcp-http.middlewares=redirect-to-https
+      
+      # HTTPS redirect middleware
+      - traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https
+      - traefik.http.middlewares.redirect-to-https.redirectscheme.permanent=true
+    
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
